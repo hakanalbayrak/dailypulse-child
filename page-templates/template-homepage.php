@@ -19,11 +19,60 @@ $blog_url = get_permalink(get_option('page_for_posts'));
 
 <main id="k-homepage" class="k-homepage">
 
-  <section class="idk-serit" aria-label="Bülten aboneliği">
+  <section class="idk-serit idk-bul" aria-label="Rehber ara">
     <div class="k-container idk-serit__ic">
       <div class="idk-serit__metin">
         <h1 class="idk-serit__baslik">Satın almadan önce <mark>ayrıntıya bakın</mark></h1>
-        <p class="idk-serit__alt">Bağımsız ürün rehberleri, yeni yazılar çıktıkça e-posta kutunuzda. Haftada en fazla 2 e-posta.</p>
+        <p class="idk-serit__alt">Bağımsız ürün rehberleri ve karşılaştırmalar: modeller, ilan bilgileri ve yorumlar tek yerde.</p>
+      </div>
+
+      <form class="idk-bul__form" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>">
+        <label class="idk-bul__etiket" for="idk-bul-q">Hangi ürünü araştırıyorsunuz?</label>
+        <div class="k-form-row">
+          <input type="search" id="idk-bul-q" name="s" class="k-email-input" placeholder="örn. sessiz kurutma makinesi" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="k-subscribe-btn">Ara</button>
+        </div>
+        <?php
+        $konular = [];
+        foreach (['ev-yasam', 'teknoloji', 'moda-giyim', 'guzellik-kisisel-bakim'] as $kslug) {
+            $kt = get_category_by_slug($kslug);
+            if ($kt && $kt->count > 0) {
+                $konular[] = '<li><a href="' . esc_url(get_category_link($kt)) . '">' . esc_html($kt->name) . '</a></li>';
+            }
+        }
+        if ($konular) : ?>
+        <ul class="idk-bul__konu" aria-label="Popüler konular"><?php echo implode('', $konular); ?></ul>
+        <?php endif; ?>
+      </form>
+    </div>
+  </section>
+
+  <section class="k-posts-section" id="k-posts" aria-label="Son yazılar">
+    <div class="k-container">
+      <div class="k-section-head">
+        <h2 class="k-section-title">Son yazılar</h2>
+        <a href="<?php echo esc_url($blog_url); ?>" class="k-section-more">Tümünü gör →</a>
+      </div>
+
+      <?php if ($yazilar) : ?>
+        <div class="idk-izgara">
+          <?php foreach ($yazilar as $i => $p) :
+              $tur = $i === 0 ? 'manset' : ($i <= 3 ? 'liste' : 'kart');
+              idk_ana_kart($p, $tur, $i === 0);
+          endforeach; ?>
+        </div>
+        <div class="k-posts-more"><a href="<?php echo esc_url($blog_url); ?>" class="k-btn-outline">Tüm yazılara git</a></div>
+      <?php else : ?>
+        <p class="k-no-posts">Henüz yayınlanmış yazı bulunmuyor. Yakında.</p>
+      <?php endif; ?>
+    </div>
+  </section>
+
+  <section class="idk-serit idk-serit--bulten" id="bulten" aria-label="Bülten aboneliği">
+    <div class="k-container idk-serit__ic">
+      <div class="idk-serit__metin">
+        <h2 class="idk-serit__baslik">Yeni rehberler <mark>e-postanıza</mark> gelsin</h2>
+        <p class="idk-serit__alt">Yeni yazılar çıktıkça bildirim alın. Haftada en fazla 2 e-posta.</p>
       </div>
 
       <form class="k-subscribe-form" id="k-subscribe-form" novalidate>
@@ -54,27 +103,6 @@ $blog_url = get_permalink(get_option('page_for_posts'));
         </div>
         <div class="k-form-msg" id="k-form-msg" role="alert" hidden></div>
       </form>
-    </div>
-  </section>
-
-  <section class="k-posts-section" id="k-posts" aria-label="Son yazılar">
-    <div class="k-container">
-      <div class="k-section-head">
-        <h2 class="k-section-title">Son yazılar</h2>
-        <a href="<?php echo esc_url($blog_url); ?>" class="k-section-more">Tümünü gör →</a>
-      </div>
-
-      <?php if ($yazilar) : ?>
-        <div class="idk-izgara">
-          <?php foreach ($yazilar as $i => $p) :
-              $tur = $i === 0 ? 'manset' : ($i <= 3 ? 'liste' : 'kart');
-              idk_ana_kart($p, $tur, $i === 0);
-          endforeach; ?>
-        </div>
-        <div class="k-posts-more"><a href="<?php echo esc_url($blog_url); ?>" class="k-btn-outline">Tüm yazılara git</a></div>
-      <?php else : ?>
-        <p class="k-no-posts">Henüz yayınlanmış yazı bulunmuyor. Yakında.</p>
-      <?php endif; ?>
     </div>
   </section>
 

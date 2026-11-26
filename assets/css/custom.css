@@ -3022,4 +3022,18 @@ html.idk-cerez-tamam body .idk-cerez { display: none; }
    (yavaş ağ, ilk boyama) şekli 0×0 yapıp sonra 440 px'e atlatıyordu (CLS 0.17). Blok yap: görsel kendi `margin: 0 auto`
    ile ortalı kalır, genişlik width/height özniteliklerindeki orandan ve max-height'tan baştan hesaplanır. Nihai görünüm aynı. */
 html body .entry-content .wp-block-image.aligncenter { display: block; }
+
+/* Ana sayfa: "Hangi ürünü araştırıyorsunuz?" arama + konu bağlantıları (2026-11-26). Bülten şeridi ilk yazılardan sonra. */
+.idk-bul__form { max-width: none; margin: 0; }
+.idk-bul__etiket { display: block; margin: 0 0 8px; font-weight: 700; font-size: 17px; color: var(--k-ink); }
+.idk-bul .k-form-row { background: #fff; border: 1px solid var(--k-rule); border-radius: 10px; padding: 5px; margin-bottom: 12px; display: flex; gap: 6px; }
+.idk-bul .k-form-row:focus-within { border-color: var(--k-green); box-shadow: 0 0 0 3px rgba(14,122,95,.16); }
+.idk-bul .k-email-input { flex: 1 1 auto; min-width: 0; color: var(--k-ink) !important; padding: 12px 14px !important; min-height: 48px; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.idk-bul .k-email-input::placeholder { color: var(--k-ink-4) !important; }
+html body .idk-bul button.k-subscribe-btn { background: var(--k-green) !important; color: #fff !important; font-size: 16px !important; letter-spacing: 0 !important; min-height: 48px; padding: 0 22px !important; border-radius: 8px !important; }
+html body .idk-bul button.k-subscribe-btn:hover { background: var(--k-green-dk) !important; transform: none !important; }
+.idk-bul__konu { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.idk-bul__konu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--k-rule); border-radius: 999px; background: #fff; color: var(--k-ink) !important; font-weight: 600; font-size: 15px; text-decoration: none; }
+.idk-bul__konu a:hover, .idk-bul__konu a:focus-visible { border-color: var(--k-green); color: var(--k-green-dk) !important; }
+.idk-serit--bulten { border-top: 1px solid var(--k-rule); border-bottom: 0; margin-top: 8px; }
 /* <<< TASARIM-B */
