@@ -595,6 +595,13 @@ add_action('wp_footer', 'kampanya_footer_copyright_buffer_end', 999);
    Usage: POST /wp-json/kampanya/v1/seo-meta
      body: { "id": 123, "title": "...", "description": "...", "focus": "..." }
    ============================================================ */
+/* sanitize_text_field() silinen "%NN" parçaları yüzünden "%100 pamuk" -> "0 pamuk", "%60" -> "" yapıyordu.
+   Meta metinlerinde yüzde işareti geçerli; yalnızca etiketleri ve fazla boşlukları temizle. */
+function kampanya_meta_temizle($v) {
+    $v = wp_strip_all_tags((string) $v);
+    return trim(preg_replace('/\s+/u', ' ', $v));
+}
+
 add_action('rest_api_init', function () {
     register_rest_route('kampanya/v1', '/seo-meta', [
         'methods'             => 'POST',
@@ -605,15 +612,15 @@ add_action('rest_api_init', function () {
             }
             $set = [];
             if ($t = $r->get_param('title')) {
-                update_post_meta($id, 'rank_math_title', sanitize_text_field($t));
+                update_post_meta($id, 'rank_math_title', kampanya_meta_temizle($t));
                 $set[] = 'title';
             }
             if ($d = $r->get_param('description')) {
-                update_post_meta($id, 'rank_math_description', sanitize_text_field($d));
+                update_post_meta($id, 'rank_math_description', kampanya_meta_temizle($d));
                 $set[] = 'description';
             }
             if ($f = $r->get_param('focus')) {
-                update_post_meta($id, 'rank_math_focus_keyword', sanitize_text_field($f));
+                update_post_meta($id, 'rank_math_focus_keyword', kampanya_meta_temizle($f));
                 $set[] = 'focus';
             }
             return rest_ensure_response([
