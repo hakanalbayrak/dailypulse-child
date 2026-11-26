@@ -713,6 +713,11 @@ function kampanya_rest_subscribe(WP_REST_Request $request) {
         return new WP_Error('invalid_email', 'Lütfen geçerli bir e-posta adresi girin.', ['status' => 400]);
     }
 
+    // Açık rıza: kutu işaretli gelmeden abonelik oluşturulmaz (sunucu tarafı zorunluluk).
+    if (!filter_var($request->get_param('kvkk'), FILTER_VALIDATE_BOOLEAN)) {
+        return new WP_Error('consent_required', 'Bültene abone olmak için açık rıza kutusunu işaretlemeniz gerekiyor.', ['status' => 400]);
+    }
+
     if (!function_exists('FluentCrmApi')) {
         return new WP_Error('plugin_unavailable', 'Abonelik servisi şu an kullanılamıyor.', ['status' => 503]);
     }

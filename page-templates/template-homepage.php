@@ -39,12 +39,16 @@ $blog_url = get_permalink(get_option('page_for_posts'));
           </button>
         </div>
         <div class="k-consent-row">
+          <p class="k-consent-info" id="k-consent-info">
+            E-posta adresiniz bülten göndermek için işlenir.
+            <a href="<?php echo esc_url(home_url('/kvkk-aydinlatma-metni/')); ?>" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>'ni okuyabilirsiniz.
+            İstediğiniz zaman <a href="<?php echo esc_url(home_url('/abonelikten-cik/')); ?>">abonelikten çıkabilirsiniz</a>.
+          </p>
           <label class="k-consent-label">
-            <input type="checkbox" name="kvkk" id="k-kvkk" class="k-consent-checkbox" checked>
+            <input type="checkbox" name="kvkk" id="k-kvkk" class="k-consent-checkbox" required aria-describedby="k-consent-info k-form-msg">
             <span class="k-consent-text">
-              <a href="<?php echo esc_url(home_url('/kvkk-aydinlatma-metni/')); ?>" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>'ni ve
-              <a href="<?php echo esc_url(home_url('/acik-riza-metni/')); ?>" target="_blank" rel="noopener">Açık Rıza Metni</a>'ni okudum, kabul ediyorum.
-              İstediğiniz zaman <a href="<?php echo esc_url(home_url('/abonelikten-cik/')); ?>">abonelikten çıkabilirsiniz</a>.
+              Bültenin e-posta adresime gönderilmesi için
+              <a href="<?php echo esc_url(home_url('/acik-riza-metni/')); ?>" target="_blank" rel="noopener">Açık Rıza Metni</a> kapsamında açık rıza veriyorum.
             </span>
           </label>
         </div>

@@ -138,7 +138,8 @@
         return;
       }
       if (kvkkEl && !kvkkEl.checked) {
-        showMsg('error', 'Devam etmek için KVKK ve Açık Rıza Metni\'ni onaylamanız gerekiyor.');
+        showMsg('error', 'Bültene abone olmak için açık rıza kutusunu işaretlemeniz gerekiyor.');
+        kvkkEl.focus();
         return;
       }
 
@@ -151,7 +152,7 @@
       fetch('/wp-json/kampanya/v1/subscribe', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ email: email }),
+        body:    JSON.stringify({ email: email, kvkk: true }),
       })
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -265,82 +266,47 @@
   }
 
   /* -------------------------------------------------- *
-   *  NAV BAR SEARCH — Inject magnifier into main nav
+   *  NAV BAR SEARCH — magnifier injected into the main nav.
+   *  Blocksy's own trigger (.ct-header-search) is hidden by CSS but
+   *  fully working: it sets .active on the panel and data-panel on
+   *  <body>, which is what the panel CSS keys on. Our button delegates
+   *  to it. (The old code set a made-up "ct-active" class, so the panel
+   *  stayed display:none.) Blocksy also handles inert, scroll lock,
+   *  focus into the field and Escape.
    * -------------------------------------------------- */
-  function openSearchModal() {
-    var modal = document.getElementById('search-modal');
-    if (!modal) return;
-    // Close any already-open panels
-    document.querySelectorAll('.ct-panel.ct-active').forEach(function (p) {
-      p.classList.remove('ct-active');
-      p.setAttribute('inert', '');
-    });
-    // Open modal: Blocksy reads ct-active + inert removal
-    modal.removeAttribute('inert');
-    modal.classList.add('ct-active');
-    // Lock scroll (Blocksy adds this to <html>)
-    document.documentElement.classList.add('ct-panel-open');
-    // Focus input
-    setTimeout(function () {
-      var inp = modal.querySelector('input[type="search"]');
-      if (inp) inp.focus();
-    }, 120);
-  }
-
-  function closeSearchModal() {
-    var modal = document.getElementById('search-modal');
-    if (!modal) return;
-    modal.classList.remove('ct-active');
-    modal.setAttribute('inert', '');
-    document.documentElement.classList.remove('ct-panel-open');
-  }
-
   function initNavSearch() {
     var mainNavWrap = document.querySelector('[data-row="middle"] [data-column="end"] [data-items="primary"]');
     if (!mainNavWrap || mainNavWrap.querySelector('.k-nav-search-btn')) return;
+
+    var native = document.querySelector('.ct-header-search');
+    var modal  = document.getElementById('search-modal');
+    if (!native || !modal) return;
 
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'k-nav-search-btn';
     btn.setAttribute('aria-label', 'Ara');
+    btn.setAttribute('aria-haspopup', 'dialog');
     btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'search-modal');
     btn.innerHTML = '<svg viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18"><path d="M14.8 13.7 12 11a6.8 6.8 0 1 0-1 1l2.8 2.8a.7.7 0 0 0 1-.1ZM1.5 6.8a5.3 5.3 0 1 1 5.3 5.2 5.3 5.3 0 0 1-5.3-5.2Z"/></svg>';
-
     mainNavWrap.appendChild(btn);
 
-    btn.addEventListener('click', function () {
-      var modal = document.getElementById('search-modal');
-      if (!modal) return;
-      if (modal.classList.contains('ct-active')) {
-        closeSearchModal();
-        btn.setAttribute('aria-expanded', 'false');
-      } else {
-        openSearchModal();
-        btn.setAttribute('aria-expanded', 'true');
-      }
-    });
+    btn.addEventListener('click', function () { native.click(); });
 
-    // Escape key closes
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        var modal = document.getElementById('search-modal');
-        if (modal && modal.classList.contains('ct-active')) {
-          closeSearchModal();
-          btn.setAttribute('aria-expanded', 'false');
-          btn.focus();
-        }
+    // Keep aria-expanded in sync; give focus back to our visible button on close.
+    var wasOpen = false;
+    new MutationObserver(function () {
+      var open = modal.classList.contains('active');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        var inp = modal.querySelector('input[type="search"]');
+        if (inp && document.activeElement !== inp) { inp.focus(); }
+      } else if (wasOpen) {
+        btn.focus();
       }
-    });
-
-    // Clicking outside modal closes it
-    document.addEventListener('click', function (e) {
-      var modal = document.getElementById('search-modal');
-      if (!modal || !modal.classList.contains('ct-active')) return;
-      if (!modal.contains(e.target) && e.target !== btn) {
-        closeSearchModal();
-        btn.setAttribute('aria-expanded', 'false');
-      }
-    });
+      wasOpen = open;
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
   }
 
   /* -------------------------------------------------- *

@@ -257,9 +257,9 @@ add_filter('the_content', function ($c) {
     ev.preventDefault();
     var v = e.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { goster('hata', 'Lütfen geçerli bir e-posta adresi girin.'); e.focus(); return; }
-    if (!k.checked) { goster('hata', 'Devam etmek için KVKK ve Açık Rıza Metni\'ni onaylamanız gerekiyor.'); return; }
+    if (!k.checked) { goster('hata', 'Bültene abone olmak için açık rıza kutusunu işaretlemeniz gerekiyor.'); k.focus(); return; }
     b.disabled = true; m.hidden = true;
-    fetch('/wp-json/kampanya/v1/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v }) })
+    fetch('/wp-json/kampanya/v1/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v, kvkk: true }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.success) { goster('tamam', d.message || 'Abone oldunuz! Onay için e-postanızı kontrol edin.'); e.value = ''; b.textContent = '✓'; }
